@@ -188,7 +188,7 @@ public class Tablero {
             case 'B': case 'C': case 'M': case 'P': return 3;
             case 'F': case 'H': case 'V': case 'Y': return 4;
             case 'Q': return 5;
-            case 'J': case 'X': return 8;
+            case 'J': case 'X': case 'Ñ': return 8;
             case 'Z': return 10;
             default: return 1;
         }
@@ -269,22 +269,6 @@ public class Tablero {
 	    return puntos;
 	}
 	
-	// Devuelve una representación del tablero.
-//	@Override
-//    public String toString() {
-//        StringBuilder out = new StringBuilder("    ");
-//        for (int c = 0; c < SIZE; c++) out.append(String.format("%2d ", c));
-//        out.append('\n');
-//        for (int r = 0; r < SIZE; r++) {
-//            out.append(String.format("%2d  ", r));
-//            for (int c = 0; c < SIZE; c++) {
-//                out.append(casillas[r][c] == null ? " . " : " " + casillas[r][c] + " ");
-//            }
-//            out.append('\n');
-//        }
-//        return out.toString();
-//    }
-	
 	@Override
 	public String toString() {
 	    StringBuilder out = new StringBuilder();
@@ -301,7 +285,7 @@ public class Tablero {
 	        out.append(String.format("%2d  ", r+1));
 	        for (int c = 0; c < SIZE; c++) {
 	            out.append("| ")
-	               .append(casillas[r][c] == null ? "." : casillas[r][c])
+	               .append(casillas[r][c] == null ? " " : casillas[r][c])
 	               .append(' ');
 	        }
 	        out.append("|\n");
