@@ -75,8 +75,11 @@ public class GameManager {
     	if (partidaTerminada) {
     		return new Procesamiento(
     				ResultadoMov.rechazado("La partida ya ha terminado."),
-    				obtenerEstado(), jugador.mostrarAtril(),
-    				0, true, ganador);
+    				obtenerEstado(), 
+    				jugador == null ? "" : jugador.mostrarAtril(),
+    				0, 
+    				true, 
+    				ganador);
     	}
 		if (jugador == null) {
 			return new Procesamiento(
@@ -115,27 +118,22 @@ public class GameManager {
     	return robadas;
     }
     
-    
     // Aplicar ajuste de puntuaciones al finalizar la partida
     private void finalizarPartida(Player jugadorQueTermina) {
     	if (partidaTerminada) {
     		return;
     	}
     	
-    	int puntosRestantes = 0;
-    	// Calcular puntos de las fichasd de los atriles de los otros jugadores
+    	// Calcular puntos de las fichas de los atriles de los otros jugadores
     	for (Player jugador : jugadores.values()) {
-    		int puntos = calcularPuntosAtril(jugador);
-    		puntosRestantes += puntos;
-    		
-    		// Cada jugador pierde los puntos de las fichas que le quedan
-    		jugador.restarPuntuacion(puntosRestantes);
-    	}
-    	
-    	// El jugador que ha terminado recibe los puntos
-        // de todas las fichas restantes de sus rivales.
-        //jugadorQueTermina.addPuntuacion(puntosRestantes);
-        
+            if (jugador == jugadorQueTermina) {
+                continue;
+            }
+            // Cada jugador pierde los puntos de las fichas de su atril
+            int puntosAtril = calcularPuntosAtril(jugador);
+            jugador.restarPuntuacion(puntosAtril);
+        }
+
     	// La partida termina
     	partidaTerminada = true;
     	
@@ -222,6 +220,14 @@ public class GameManager {
     	}
     	
     	return "STATE|" + estado;
+    }
+    
+    public synchronized Player getJugador(String nombre) {
+        return jugadores.get(nombre);
+    }
+    
+    public synchronized String getGanador() {
+        return ganador;
     }
     
     public static class Procesamiento {

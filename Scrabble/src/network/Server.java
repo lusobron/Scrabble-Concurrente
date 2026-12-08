@@ -16,7 +16,7 @@ public class Server {
 	 public static final int PORT = 6666;	 
 	 private final ConcurrentHashMap<String, AtenderPeticion> clientes = new ConcurrentHashMap<>();	 
 	 private final ExecutorService pool = Executors.newCachedThreadPool();	 
-	 private GameManager partida;
+	 private GestorSalas gestorSalas;
 	 
 	 public static void main(String[] args) {
 	        new Server().start();
@@ -26,7 +26,8 @@ public class Server {
 		 try {
 			 Path rutaDiccionario = Path.of("resources", "diccionario.txt");
 			 WordValidator validator = new WordValidator(rutaDiccionario);
-	         partida = new GameManager(validator);
+			// El gestor compartirá el diccionario entre las salas.
+	        gestorSalas = new GestorSalas(validator);
 
 	        } catch (IOException e) {
 	            System.out.println("No se pudo cargar el diccionario.");
@@ -51,23 +52,19 @@ public class Server {
 		}
 	 }
 	 
-	 public GameManager getPartida() {
-		 return partida;
-	 }
+	 public GestorSalas getGestorSalas() {
+	        return gestorSalas;
+	    }
 	 
+	 // Registra un nombre de usuario en el servidor
 	 public boolean registrar(String nombre, AtenderPeticion ap) {
 		 return clientes.putIfAbsent(nombre, ap) == null;
 	 }
 	 
+	 //  Elimina el nombre cuando el cliente se desconecta.
 	 public void eliminar(String nombre, AtenderPeticion ap) {
 		 if (nombre != null) {
 			 clientes.remove(nombre, ap);
 		 }
 	 }
-	 
-	 public void transmitir(String mensaje) {
-	        for (AtenderPeticion cliente : clientes.values()) {
-	            cliente.comunicar(mensaje);
-	        }
-	    }
 }

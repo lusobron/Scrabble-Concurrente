@@ -18,4 +18,7 @@ public class Protocolo {
 
     public static final String RACK = "RACK";
     public static final String GAME_OVER = "GAME_OVER";
+    
+    public static final String WAITING = "WAITING";
+    public static final String GAME_START = "GAME_START";
 }

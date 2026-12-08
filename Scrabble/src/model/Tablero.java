@@ -270,18 +270,50 @@ public class Tablero {
 	}
 	
 	// Devuelve una representación del tablero.
+//	@Override
+//    public String toString() {
+//        StringBuilder out = new StringBuilder("    ");
+//        for (int c = 0; c < SIZE; c++) out.append(String.format("%2d ", c));
+//        out.append('\n');
+//        for (int r = 0; r < SIZE; r++) {
+//            out.append(String.format("%2d  ", r));
+//            for (int c = 0; c < SIZE; c++) {
+//                out.append(casillas[r][c] == null ? " . " : " " + casillas[r][c] + " ");
+//            }
+//            out.append('\n');
+//        }
+//        return out.toString();
+//    }
+	
 	@Override
-    public String toString() {
-        StringBuilder out = new StringBuilder("    ");
-        for (int c = 0; c < SIZE; c++) out.append(String.format("%2d ", c));
-        out.append('\n');
-        for (int r = 0; r < SIZE; r++) {
-            out.append(String.format("%2d  ", r));
-            for (int c = 0; c < SIZE; c++) {
-                out.append(casillas[r][c] == null ? " . " : " " + casillas[r][c] + " ");
-            }
-            out.append('\n');
-        }
-        return out.toString();
-    }
+	public String toString() {
+	    StringBuilder out = new StringBuilder();
+
+	    // Cabecera con números de columna (cada celda ocupa 4 caracteres: "| X ")
+	    out.append("    ");
+	    for (int c = 0; c < SIZE; c++) out.append(String.format(" %2d ", c+1));
+	    out.append('\n');
+
+	    String separador = lineaSeparadora();
+
+	    out.append(separador);
+	    for (int r = 0; r < SIZE; r++) {
+	        out.append(String.format("%2d  ", r+1));
+	        for (int c = 0; c < SIZE; c++) {
+	            out.append("| ")
+	               .append(casillas[r][c] == null ? "." : casillas[r][c])
+	               .append(' ');
+	        }
+	        out.append("|\n");
+	        out.append(separador);
+	    }
+	    return out.toString();
+	}
+
+	private String lineaSeparadora() {
+	    StringBuilder sb = new StringBuilder("    ");
+	    for (int c = 0; c < SIZE; c++) sb.append("+---");
+	    sb.append("+\n");
+	    return sb.toString();
+	}
 }
