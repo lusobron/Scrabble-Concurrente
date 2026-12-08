@@ -5,7 +5,7 @@ import java.util.ArrayList;
 
 import validation.WordValidator;
 
-/**
+/*
  * Tablero 15x15 y reglas básicas de colocación.
  * Esta clase todavía no incorpora sincronización: en la fase de red, el servidor
  * deberá proteger la validación + aplicación como una única operación crítica.
@@ -14,6 +14,38 @@ public class Tablero {
 
 	public static final int SIZE = 15;
 	public final Ficha[][] casillas = new Ficha[SIZE][SIZE];
+	
+	// Construir tablero desde estado
+	public static Tablero desdeEstado(String estado) {
+
+	    Tablero tablero = new Tablero();
+
+	    String[] filas = estado.split("/");
+
+	    if (filas.length != SIZE) {
+	        throw new IllegalArgumentException("Número de filas incorrecto");
+	    }
+
+	    for (int fila = 0; fila < SIZE; fila++) {
+
+	        if (filas[fila].length() != SIZE) {
+	            throw new IllegalArgumentException("Tamaño de fila incorrecto");
+	        }
+
+	        for (int columna = 0; columna < SIZE; columna++) {
+
+	            char letra = filas[fila].charAt(columna);
+
+	            if (letra != '.') {
+	                tablero.casillas[fila][columna] =
+	                        new Ficha(letra, "Desconocido");
+	            }
+	        }
+	    }
+
+	    return tablero;
+	}
+	
 	
 	//  Devuelve la ficha situada en una posición del tablero. */
 	public Ficha getFicha(int row, int col) {
@@ -26,17 +58,17 @@ public class Tablero {
 	//	Comprueba y realiza un movimiento de un jugador.
 	//	Valida la palabra, las fichas disponibles, la posición y las palabras formadas.
 	//	Si el movimiento es válido, actualiza el tablero y la puntuación del jugador.
-	public resultadoMov realizarMovimiento(Movimiento mov, Player player, WordValidator validator) {
+	public ResultadoMov realizarMovimiento(Movimiento mov, Player player, WordValidator validator) {
 		
 		// Comprobar que el movimiento, el jugador y el diccionario existen.
 		if (mov == null || player == null || validator == null) {
-			return resultadoMov.rechazado("Movimiento, jugdor o diccionario no disponible.");
+			return ResultadoMov.rechazado("Movimiento, jugdor o diccionario no disponible.");
 		}
 		
 		// Obtener la palabra y eliminar espacios y diferencias de formato.
 		String palabra = WordValidator.normalizar(mov.getPalabra());
 		if (palabra.isEmpty()) {
-			return resultadoMov.rechazado("La palabra está vacía.");
+			return ResultadoMov.rechazado("La palabra está vacía.");
 		}
 		
 		
@@ -46,7 +78,7 @@ public class Tablero {
 		int endRow = mov.getRow() + dr * (palabra.length() - 1);
 		int endCol = mov.getCol() + dc * (palabra.length() - 1);
 		if (!enLimites(mov.getRow(), mov.getCol()) || !enLimites(endRow, endCol)) {
-			return resultadoMov.rechazado("La palabra se sale de los límites del tablero.");
+			return ResultadoMov.rechazado("La palabra se sale de los límites del tablero.");
 		}
 		
 		// Crear una copia del tablero para realizar las comprobaciones sin modificar el original.
@@ -67,7 +99,7 @@ public class Tablero {
 			// Si la casilla está ocupada, comprueba que coincida la letra, sino, coloca una nueva ficha
 			if (actual != null) {
 				if (actual.getLetra() != letra) {
-					return resultadoMov.rechazado("La letra no coincide con la ficha colocada");
+					return ResultadoMov.rechazado("La letra no coincide con la ficha colocada");
 				}
 				hayOverlap = true;
 			} else {
@@ -78,24 +110,24 @@ public class Tablero {
 		
 		// Comprobar que se añade alguna ficha nueva y que el jugador dispone de las letras necesarias.
 		if (letrasAConsumir.isEmpty()) {
-            return resultadoMov.rechazado("El movimiento no añade ninguna ficha nueva.");
+            return ResultadoMov.rechazado("El movimiento no añade ninguna ficha nueva.");
         }
         if (!player.tieneLetras(letrasAConsumir)) {
-            return resultadoMov.rechazado("El atril no contiene las letras necesarias.");
+            return ResultadoMov.rechazado("El atril no contiene las letras necesarias.");
         }
         
         // Reconstruir la palabra completa con las fichas existentes.
         String palabraCompleta = obtenerPalabra(candidata, mov.getRow(), mov.getCol(), dr, dc);
         // Validar la palabra resultante.
         if (!validator.esPalabraValida(palabraCompleta)) {
-            return resultadoMov.rechazado(
+            return ResultadoMov.rechazado(
             		"La palabra no está en el diccionario: " + palabraCompleta);
         }
 
         // Comprobar que la primera palabra pasa por el centro.
         if (tableroVacio()) {
         	if (!cubreCentro(mov, palabra.length())) {
-        		return resultadoMov.rechazado("La primera palabra debe cubrir la casilla central (7,7).");
+        		return ResultadoMov.rechazado("La primera palabra debe cubrir la casilla central (7,7).");
         	}
         } else {
         	// En los siguientes turnos, comprobar que la palabra se conecta con alguna ya existente.
@@ -110,7 +142,7 @@ public class Tablero {
         		}
         	}
         	if (!hayToques) {
-        		return resultadoMov.rechazado("La palabra debe conectar con alguna ficha del tablero.");	
+        		return ResultadoMov.rechazado("La palabra debe conectar con alguna ficha del tablero.");	
         	}
         }
         
@@ -129,7 +161,7 @@ public class Tablero {
         		String palabraCruzada = obtenerPalabra(candidata, row, col, crossDr, crossDc);
         		if (palabraCruzada.length() > 1) {
         			if(!validator.esPalabraValida(palabraCruzada)) {
-        				return resultadoMov.rechazado("El cruce forma una palabra no válida. " + palabraCruzada);
+        				return ResultadoMov.rechazado("El cruce forma una palabra no válida. " + palabraCruzada);
         			}
         			puntos += valorPalabra(palabraCruzada);
         		}
@@ -144,7 +176,7 @@ public class Tablero {
         	System.arraycopy(candidata[r], 0, casillas[r], 0, SIZE);
         }
         player.addPuntuacion(puntos);
-        return resultadoMov.aceptado(puntos);
+        return ResultadoMov.aceptado(puntos);
 	}
 
 	// Devuelve el valor en puntos de una letra según las reglas del Scrabble.

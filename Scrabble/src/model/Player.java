@@ -67,5 +67,27 @@ public class Player {
 		}
 		puntuacion += puntos;
 	}
+	
+	public void restarPuntuacion(int puntos) {
+	    if (puntos < 0) {
+	        throw new IllegalArgumentException(
+	                "Los puntos a restar no pueden ser negativos.");
+	    }
 
+	    puntuacion -= puntos;
+	}
+
+	public int getNumeroFichas() {
+	    return atril.size();
+	}
+
+	public boolean tieneAtrilVacio() {
+	    return atril.isEmpty();
+	}
+
+	public void anadirFicha(char letra) {
+	    if (Character.isLetter(letra)) {
+	        atril.add(Character.toUpperCase(letra));
+	    }
+	}
 }

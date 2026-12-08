@@ -21,7 +21,7 @@ public class WordValidator {
 			String linea;
 			while ((linea = in.readLine()) != null) {
 				String normalizada = normalizar(linea);
-				if (!normalizada.isEmpty() && !normalizada.startsWith("#")) {
+				if (normalizada.matches("[A-ZÁÉÍÓÚÜÑ]+")) {
 					palabras.add(normalizada);
 				}
 			}
