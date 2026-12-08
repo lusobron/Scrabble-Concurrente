@@ -23,16 +23,16 @@ public class GameManager {
 	private final Map<String, Player> jugadores = new LinkedHashMap<>();
 	
 	// Distribución de letras para los atriles iniciales.
-//    private static final String CONTENIDO_BOLSA =
-//            "AAAAAAAAEEEEEEEEEEEEIIIIIIII" +
-//            "OOOOOOO" +
-//            "UUUU" +
-//            "BBBBCCDDDDFFGGHH" +
-//            "LLLMMMMNNNNÑ" +
-//            "PPQRRRRRSSSSTTTTTTVVYY";
+    private static final String CONTENIDO_BOLSA =
+            "AAAAAAAAEEEEEEEEEEEEIIIIIIII" +
+            "OOOOOOO" +
+            "UUUU" +
+            "BBBBCCDDDDFFGGHH" +
+            "LLLMMMMNNNNÑ" +
+            "PPQRRRRRSSSSTTTTTTVVYY";
 	
-	private static final String CONTENIDO_BOLSA =
-	        "CAMINOSOLARETUD";
+//	private static final String CONTENIDO_BOLSA =
+//	        "CAMINOSOLARETUD";
     
     private final List<Character> bolsa = new ArrayList<>();
     private boolean partidaTerminada = false;
